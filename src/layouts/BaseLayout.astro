@@ -1,3 +1,4 @@
+
 ---
 import '@fontsource-variable/inter';
 import '../styles/global.css';
@@ -11,45 +12,85 @@ interface Props {
 
 const {
   title,
-  description = 'Portfolio of Muhammad Habil Arifin, a Software Engineer specializing in scalable backend architectures, distributed microservices, and custom RESTful APIs.',
+  description = 'Software Engineer with 2 years of professional experience in backend development, API design, and business applications. Available for full-time and freelance opportunities.',
 } = Astro.props;
 
 const siteName = 'Muhammad Habil Arifin';
-const fullTitle = title ? `${title} · ${siteName}` : `${siteName} — Software Engineer`;
+
+const fullTitle = title
+  ? `${title} | ${siteName}`
+  : `${siteName} | Software Engineer`;
+
+const canonicalURL = new URL(
+  Astro.url.pathname,
+  'https://devhabil.github.io'
+).href;
 ---
 
 <!doctype html>
 <html lang="en" class="dark">
   <head>
+    <!-- Basic Metadata -->
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1"
+    />
+
+    <!-- Primary SEO -->
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <meta name="generator" content={Astro.generator} />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <!-- Canonical URL -->
+    <link rel="canonical" href={canonicalURL} />
+
+    <!-- Favicon -->
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="/favicon.svg"
+    />
 
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={siteName} />
     <meta property="og:title" content={fullTitle} />
-    <meta property="og:description" content={description} />
+    <meta
+      property="og:description"
+      content={description}
+    />
+    <meta property="og:url" content={canonicalURL} />
+
+    <!-- Twitter / X -->
     <meta name="twitter:card" content="summary" />
     <meta name="twitter:title" content={fullTitle} />
-    <meta name="twitter:description" content={description} />
+    <meta
+      name="twitter:description"
+      content={description}
+    />
 
-    <!-- Set theme before first paint to avoid flash; dark is the default -->
+    <!-- Theme Initialization -->
     <script is:inline>
       (() => {
         const stored = localStorage.getItem('theme');
         const dark = stored ? stored === 'dark' : true;
-        document.documentElement.classList.toggle('dark', dark);
+
+        document.documentElement.classList.toggle(
+          'dark',
+          dark
+        );
       })();
     </script>
   </head>
+
   <body class="flex min-h-screen flex-col">
     <Navbar />
+
     <main class="flex-1">
       <slot />
     </main>
+
     <Footer />
   </body>
 </html>
