@@ -1,34 +1,38 @@
 ---
 import Badge from './Badge.astro';
+import SectionHeading from './SectionHeading.astro';
+import { DEFAULT_LOCALE, type Locale } from '../i18n/config';
+import { getProfileContent } from '../data/profile';
 
-const skills = [
-  'Java',
-  'Golang',
-  'Python',
-  'SQL',
-  'TypeScript',
-  'Spring Boot',
-  'Gin',
-  'React.js',
-  'AWS',
-  'Docker',
-  'PostgreSQL',
-  'Redis',
-];
+interface Props {
+  locale?: Locale;
+}
+
+const { locale = DEFAULT_LOCALE } = Astro.props;
+const { skills } = getProfileContent(locale);
 ---
 
-<section id="skills" class="scroll-mt-20 py-24">
+<section id="skills" class="scroll-mt-20 border-t border-border/50 py-14 sm:py-16">
   <div class="mx-auto max-w-5xl px-6">
-    <div class="mx-auto mb-14 max-w-2xl text-center">
-      <p class="mb-3 text-sm font-semibold uppercase tracking-widest text-primary">Skills</p>
-      <h2 class="text-3xl font-bold tracking-tight sm:text-4xl">Technologies &amp; Tools</h2>
-      <p class="mt-4 leading-relaxed text-muted-foreground">
-        The stack I use to design, build, and ship backend systems — from language to infrastructure.
-      </p>
-    </div>
+    <SectionHeading
+      eyebrow={skills.eyebrow}
+      title={skills.title}
+      description={skills.description}
+    />
 
-    <div class="mx-auto flex max-w-3xl flex-wrap items-center justify-center gap-3">
-      {skills.map((skill) => <Badge text={skill} size="md" />)}
-    </div>
+    <dl class="mx-auto grid max-w-4xl gap-x-10 gap-y-6 sm:grid-cols-2">
+      {
+        skills.categories.map((category) => (
+          <div class="border-t border-border/60 pt-4">
+            <dt class="font-mono text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              {category.title}
+            </dt>
+            <dd class="mt-3 flex flex-wrap gap-1.5">
+              {category.items.map((item) => <Badge text={item} size="sm" />)}
+            </dd>
+          </div>
+        ))
+      }
+    </dl>
   </div>
 </section>

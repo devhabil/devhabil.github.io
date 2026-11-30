@@ -1,0 +1,422 @@
+---
+import type { Locale } from '../i18n/config';
+import type { DiagramEdge, DiagramNode, ProjectDiagram } from '../data/diagrams';
+import { getProfileContent } from '../data/profile';
+
+interface Props {
+  diagram: ProjectDiagram;
+  locale: Locale;
+  instanceId?: string;
+}
+
+const { diagram, locale, instanceId = diagram.projectId } = Astro.props;
+const profile = getProfileContent(locale);
+const markerId = `arrow-${instanceId}`;
+const markerPlannedId = `arrow-planned-${instanceId}`;
+
+const nodeMap = new Map<string, DiagramNode>(diagram.nodes.map((node) => [node.id, node]));
+
+interface EdgeGeometry {
+  from: string;
+  to: string;
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+  labelX: number;
+  labelY: number;
+  labelWidth: number;
+  label?: string;
+  planned?: boolean;
+}
+
+function computeEdgeGeometry(edge: DiagramEdge): EdgeGeometry | null {
+  const src = nodeMap.get(edge.from);
+  const dst = nodeMap.get(edge.to);
+  if (!src || !dst) return null;
+
+  const srcCx = src.x + src.width / 2;
+  const srcCy = src.y + src.height / 2;
+  const dstCx = dst.x + dst.width / 2;
+  const dstCy = dst.y + dst.height / 2;
+
+  const verticallySeparated =
+    dst.y >= src.y + src.height || src.y >= dst.y + dst.height;
+
+  let x1 = srcCx;
+  let y1 = srcCy;
+  let x2 = dstCx;
+  let y2 = dstCy;
+  let isHorizontal = false;
+
+  if (verticallySeparated) {
+    if (dst.y >= src.y + src.height) {
+      y1 = src.y + src.height;
+      y2 = dst.y - 7;
+    } else {
+      y1 = src.y;
+      y2 = dst.y + dst.height + 7;
+    }
+  } else {
+    isHorizontal = true;
+    if (dstCx >= srcCx) {
+      x1 = src.x + src.width;
+      x2 = dst.x - 7;
+    } else {
+      x1 = src.x;
+      x2 = dst.x + dst.width + 7;
+    }
+  }
+
+  const label = edge.label?.[locale];
+  const labelWidth = label ? Math.max(44, Math.ceil(label.length * 6.8 + 16)) : 0;
+  const midX = (x1 + x2) / 2;
+  const midY = (y1 + y2) / 2;
+  const horizontalGap = Math.abs(x2 - x1);
+  const needsAbovePlacement = isHorizontal && horizontalGap < labelWidth + 8;
+
+  return {
+    from: edge.from,
+    to: edge.to,
+    x1,
+    y1,
+    x2,
+    y2,
+    labelX: midX,
+    labelY: needsAbovePlacement ? Math.min(src.y, dst.y) - 16 : midY,
+    labelWidth,
+    label,
+    planned: edge.planned,
+  };
+}
+
+const edges = diagram.edges
+  .map(computeEdgeGeometry)
+  .filter((item): item is EdgeGeometry => item !== null);
+
+const defaultNode = diagram.nodes[0];
+---
+
+<div class="space-y-4" data-arch-diagram>
+  <div class="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
+    <h3 class="text-base font-semibold tracking-tight text-foreground">
+      {diagram.title[locale]}
+    </h3>
+    <p class="text-xs text-muted-foreground">
+      {profile.projects.diagramHint}
+    </p>
+  </div>
+
+  <p class="text-sm leading-relaxed text-muted-foreground">
+    {diagram.caption[locale]}
+  </p>
+
+  <!-- Responsive SVG canvas (role="group" preserves interactive child accessibility) -->
+  <div class="overflow-x-auto rounded-xl border border-border bg-[var(--diagram-surface)] p-4 sm:p-5">
+    <svg
+      viewBox={`0 0 ${diagram.viewBoxWidth} ${diagram.viewBoxHeight}`}
+      role="group"
+      aria-label={diagram.title[locale]}
+      class="h-auto w-full min-w-[640px]"
+    >
+      <defs>
+        <marker
+          id={markerId}
+          viewBox="0 0 10 10"
+          refX="8.5"
+          refY="5"
+          markerWidth="8"
+          markerHeight="8"
+          orient="auto-start-reverse"
+        >
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--diagram-edge)" />
+        </marker>
+        <marker
+          id={markerPlannedId}
+          viewBox="0 0 10 10"
+          refX="8.5"
+          refY="5"
+          markerWidth="8"
+          markerHeight="8"
+          orient="auto-start-reverse"
+        >
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--primary)" />
+        </marker>
+      </defs>
+
+      <!-- Edge Lines -->
+      {
+        edges.map((edge) => (
+          <g
+            data-diagram-edge
+            data-from={edge.from}
+            data-to={edge.to}
+            class="arch-edge transition-opacity"
+          >
+            <line
+              x1={edge.x1}
+              y1={edge.y1}
+              x2={edge.x2}
+              y2={edge.y2}
+              stroke={edge.planned ? 'var(--primary)' : 'var(--diagram-edge)'}
+              stroke-width="2"
+              stroke-dasharray={edge.planned ? '6 4' : undefined}
+              marker-end={`url(#${edge.planned ? markerPlannedId : markerId})`}
+              opacity="0.92"
+            />
+          </g>
+        ))
+      }
+
+      <!-- Nodes -->
+      {
+        diagram.nodes.map((node, index) => {
+          const isPrimary = node.variant === 'primary';
+          const isPlanned = node.variant === 'planned';
+          return (
+            <g
+              data-diagram-node={node.id}
+              data-selected={index === 0 ? 'true' : 'false'}
+              data-label={node.label[locale]}
+              data-sublabel={node.sublabel[locale]}
+              data-detail={node.detail[locale]}
+              role="button"
+              tabindex="0"
+              aria-pressed={index === 0 ? 'true' : 'false'}
+              aria-label={`${node.label[locale]} — ${node.sublabel[locale]}`}
+              class="arch-node cursor-pointer focus:outline-none"
+            >
+              <rect
+                x={node.x}
+                y={node.y}
+                width={node.width}
+                height={node.height}
+                rx="10"
+                fill="var(--card)"
+                stroke={isPrimary || isPlanned ? 'var(--primary)' : 'var(--border)'}
+                stroke-width={index === 0 ? '2.5' : '1.5'}
+                stroke-dasharray={isPlanned ? '6 4' : undefined}
+                class="arch-node-rect transition-all"
+              />
+              <text
+                x={node.x + node.width / 2}
+                y={node.y + node.height / 2 - 7}
+                text-anchor="middle"
+                fill="var(--foreground)"
+                font-size="14"
+                font-weight="600"
+                font-family="var(--font-sans)"
+              >
+                {node.label[locale]}
+              </text>
+              <text
+                x={node.x + node.width / 2}
+                y={node.y + node.height / 2 + 16}
+                text-anchor="middle"
+                fill={isPrimary || isPlanned ? 'var(--primary)' : 'var(--muted-foreground)'}
+                font-size="11"
+                font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace"
+              >
+                {node.sublabel[locale]}
+              </text>
+            </g>
+          );
+        })
+      }
+
+      <!-- Edge Labels (Rendered Above Nodes to Prevent Clipping) -->
+      {
+        edges.map(
+          (edge) =>
+            edge.label && (
+              <g
+                data-diagram-edge
+                data-from={edge.from}
+                data-to={edge.to}
+                class="arch-edge pointer-events-none transition-opacity"
+              >
+                <rect
+                  x={edge.labelX - edge.labelWidth / 2}
+                  y={edge.labelY - 11}
+                  width={edge.labelWidth}
+                  height="22"
+                  rx="6"
+                  fill="var(--diagram-label-bg)"
+                  stroke={edge.planned ? 'var(--primary)' : 'var(--border)'}
+                  stroke-width="1.25"
+                />
+                <text
+                  x={edge.labelX}
+                  y={edge.labelY + 3.5}
+                  text-anchor="middle"
+                  fill="var(--foreground)"
+                  font-size="11"
+                  font-weight="500"
+                  font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace"
+                >
+                  {edge.label}
+                </text>
+              </g>
+            )
+        )
+      }
+    </svg>
+  </div>
+
+  <!-- Interactive Node Selector Bar -->
+  <div
+    class="flex flex-wrap gap-2"
+    role="group"
+    aria-label={profile.accessibility.diagramNodesLabel}
+  >
+    {
+      diagram.nodes.map((node, index) => (
+        <button
+          type="button"
+          data-diagram-trigger={node.id}
+          data-selected={index === 0 ? 'true' : 'false'}
+          aria-pressed={index === 0 ? 'true' : 'false'}
+          class="arch-trigger inline-flex items-center gap-1.5 rounded-md border border-border bg-background px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        >
+          <span
+            class:list={[
+              'h-1.5 w-1.5 rounded-full',
+              node.variant === 'planned' ? 'border border-primary bg-transparent' : 'bg-primary',
+            ]}
+            aria-hidden="true"
+          />
+          {node.label[locale]}
+        </button>
+      ))
+    }
+  </div>
+
+  <!-- Live Inspector Panel -->
+  {
+    defaultNode && (
+      <div
+        class="rounded-lg border-l-2 border-primary bg-secondary/45 px-4 py-3"
+        aria-live="polite"
+        data-diagram-inspector
+      >
+        <div class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+          <p class="text-sm font-semibold text-foreground" data-inspector-title>
+            {defaultNode.label[locale]}
+          </p>
+          <span class="font-mono text-xs text-primary" data-inspector-sublabel>
+            {defaultNode.sublabel[locale]}
+          </span>
+        </div>
+        <p class="mt-1 text-sm leading-relaxed text-muted-foreground" data-inspector-detail>
+          {defaultNode.detail[locale]}
+        </p>
+      </div>
+    )
+  }
+
+  <!-- No-JS Accessible Component Reference -->
+  <details class="border-t border-border/70 pt-3">
+    <summary class="cursor-pointer text-xs font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+      {profile.projects.diagramLegendSummary}
+    </summary>
+    <dl class="mt-3 space-y-2.5 text-sm">
+      {
+        diagram.nodes.map((node) => (
+          <div>
+            <dt class="font-medium text-foreground">
+              {node.label[locale]}{' '}
+              <span class="font-mono text-xs text-primary">({node.sublabel[locale]})</span>
+            </dt>
+            <dd class="mt-0.5 text-muted-foreground">{node.detail[locale]}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </details>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-arch-diagram]').forEach((container) => {
+    const svgNodes = Array.from(container.querySelectorAll<SVGGElement>('[data-diagram-node]'));
+    const triggers = Array.from(
+      container.querySelectorAll<HTMLButtonElement>('[data-diagram-trigger]')
+    );
+    const edges = Array.from(container.querySelectorAll<SVGGElement>('[data-diagram-edge]'));
+    const titleEl = container.querySelector<HTMLElement>('[data-inspector-title]');
+    const sublabelEl = container.querySelector<HTMLElement>('[data-inspector-sublabel]');
+    const detailEl = container.querySelector<HTMLElement>('[data-inspector-detail]');
+
+    const selectNode = (nodeId: string) => {
+      const targetNode = svgNodes.find((el) => el.dataset.diagramNode === nodeId);
+      if (!targetNode) return;
+
+      svgNodes.forEach((nodeEl) => {
+        const isSelected = nodeEl.dataset.diagramNode === nodeId;
+        nodeEl.dataset.selected = String(isSelected);
+        nodeEl.setAttribute('aria-pressed', String(isSelected));
+        const rect = nodeEl.querySelector('rect');
+        if (rect) {
+          rect.setAttribute('stroke-width', isSelected ? '2.5' : '1.5');
+        }
+      });
+
+      triggers.forEach((btn) => {
+        const isSelected = btn.dataset.diagramTrigger === nodeId;
+        btn.dataset.selected = String(isSelected);
+        btn.setAttribute('aria-pressed', String(isSelected));
+      });
+
+      edges.forEach((edgeEl) => {
+        const connected = edgeEl.dataset.from === nodeId || edgeEl.dataset.to === nodeId;
+        edgeEl.style.opacity = connected ? '1' : '0.4';
+      });
+
+      const nextTitle = targetNode.dataset.label ?? '';
+      const nextSublabel = targetNode.dataset.sublabel ?? '';
+      const nextDetail = targetNode.dataset.detail ?? '';
+      if (titleEl && titleEl.textContent?.trim() !== nextTitle) titleEl.textContent = nextTitle;
+      if (sublabelEl && sublabelEl.textContent?.trim() !== nextSublabel)
+        sublabelEl.textContent = nextSublabel;
+      if (detailEl && detailEl.textContent?.trim() !== nextDetail)
+        detailEl.textContent = nextDetail;
+    };
+
+    const orderedIds = svgNodes
+      .map((el) => el.dataset.diagramNode)
+      .filter((id): id is string => Boolean(id));
+
+    svgNodes.forEach((nodeEl) => {
+      const id = nodeEl.dataset.diagramNode;
+      if (!id) return;
+      nodeEl.addEventListener('click', () => selectNode(id));
+      nodeEl.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          selectNode(id);
+        } else if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
+          event.preventDefault();
+          const nextIdx = (orderedIds.indexOf(id) + 1) % orderedIds.length;
+          const nextId = orderedIds[nextIdx];
+          selectNode(nextId);
+          svgNodes[nextIdx]?.focus();
+        } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
+          event.preventDefault();
+          const prevIdx = (orderedIds.indexOf(id) - 1 + orderedIds.length) % orderedIds.length;
+          const prevId = orderedIds[prevIdx];
+          selectNode(prevId);
+          svgNodes[prevIdx]?.focus();
+        }
+      });
+    });
+
+    triggers.forEach((btn) => {
+      const id = btn.dataset.diagramTrigger;
+      if (!id) return;
+      btn.addEventListener('click', () => selectNode(id));
+    });
+
+    if (orderedIds[0]) {
+      selectNode(orderedIds[0]);
+    }
+  });
+</script>

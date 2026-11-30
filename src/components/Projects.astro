@@ -1,28 +1,89 @@
 ---
-import { getCollection } from 'astro:content';
-import ProjectCard from './ProjectCard.astro';
 import SectionHeading from './SectionHeading.astro';
+import { DEFAULT_LOCALE, getLocalizedPath, type Locale } from '../i18n/config';
+import { getProfileContent } from '../data/profile';
+import { getFeaturedProjects } from '../data/projects';
 
-const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+interface Props {
+  locale?: Locale;
+}
+
+const { locale = DEFAULT_LOCALE } = Astro.props;
+const { projects: projectsCopy } = getProfileContent(locale);
+const featuredProjects = getFeaturedProjects();
+const showcaseHref = getLocalizedPath('/projects/', locale);
 ---
 
-<section id="projects" class="scroll-mt-20 py-24">
+<section id="projects" class="scroll-mt-20 border-t border-border/50 py-14 sm:py-16">
   <div class="mx-auto max-w-5xl px-6">
     <SectionHeading
-      eyebrow="Projects"
-      title="Featured Projects"
-      description="Selected case studies of systems I have designed and engineered."
+      eyebrow={projectsCopy.eyebrow}
+      title={projectsCopy.title}
+      description={projectsCopy.description}
     />
 
-    <div class="mx-auto grid max-w-5xl gap-6 sm:grid-cols-2 lg:grid-cols-3">
-      {
-        projects.map((project, i) => (
-          <ProjectCard
-            project={project}
-            wide={projects.length % 2 === 1 && i === projects.length - 1}
-          />
-        ))
-      }
+    <div class="mx-auto max-w-3xl">
+      <ul class="divide-y divide-border/70 border-y border-border/70">
+        {
+          featuredProjects.map((project) => {
+            const copy = project.locales[locale];
+            const caseStudyHref = getLocalizedPath(`/projects/${project.id}/`, locale);
+            return (
+              <li class="py-5 sm:py-6">
+                <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
+                  <div class="min-w-0 flex-1">
+                    <h3 class="text-base font-semibold tracking-tight text-foreground">
+                      <a
+                        href={caseStudyHref}
+                        class="transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                      >
+                        {project.title}
+                      </a>
+                    </h3>
+
+                    <p class="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+                      {copy.shortSummary}
+                    </p>
+
+                    <p class="mt-2 font-mono text-xs text-muted-foreground/90">
+                      {project.primaryStack.join(' · ')}
+                    </p>
+                  </div>
+
+                  <div class="flex shrink-0 items-center gap-3 pt-0.5 text-xs font-medium">
+                    <a
+                      href={caseStudyHref}
+                      aria-label={`${projectsCopy.readCaseStudySr} ${project.title}`}
+                      class="whitespace-nowrap text-primary transition-colors hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                    >
+                      {projectsCopy.readCaseStudy} →
+                    </a>
+                    <span class="text-border" aria-hidden="true">|</span>
+                    <a
+                      href={project.githubUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`${projectsCopy.githubAriaPrefix} ${project.title}`}
+                      class="whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                    >
+                      {projectsCopy.githubButton}
+                    </a>
+                  </div>
+                </div>
+              </li>
+            );
+          })
+        }
+      </ul>
+
+      <div class="mt-6 text-center">
+        <a
+          href={showcaseHref}
+          class="inline-flex items-center gap-1.5 text-sm font-medium text-primary transition-colors hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        >
+          {projectsCopy.viewAllProjects} <span aria-hidden="true">→</span>
+        </a>
+      </div>
     </div>
   </div>
 </section>

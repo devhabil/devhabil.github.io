@@ -1,0 +1,309 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArchitectureDiagram from '../ArchitectureDiagram.astro';
+import ProjectTechStack from '../ProjectTechStack.astro';
+import { DEFAULT_LOCALE, getLocalizedPath, type Locale } from '../../i18n/config';
+import { SITE_IDENTITY, getProfileContent } from '../../data/profile';
+import { PROJECTS_SHOWCASE } from '../../data/projects';
+import { getProjectDiagram } from '../../data/diagrams';
+
+interface Props {
+  locale?: Locale;
+}
+
+const { locale = DEFAULT_LOCALE } = Astro.props;
+const profile = getProfileContent(locale);
+const projectsCopy = profile.projects;
+const pageUrl = new URL(getLocalizedPath('/projects/', locale), SITE_IDENTITY.siteUrl).href;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: projectsCopy.showcasePage.title,
+  description: profile.seo.projectsDescription,
+  url: pageUrl,
+  inLanguage: locale,
+};
+---
+
+<BaseLayout
+  title={profile.seo.projectsTitle}
+  description={profile.seo.projectsDescription}
+  locale={locale}
+  alternatePaths={{
+    en: '/projects/',
+    id: '/id/projects/',
+  }}
+  jsonLd={jsonLd}
+>
+  <section class="mx-auto max-w-5xl px-6 pb-20 pt-14 sm:pt-16">
+    <!-- Centered Header -->
+    <header class="mx-auto max-w-3xl">
+      <h1 class="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+        {projectsCopy.showcasePage.title}
+      </h1>
+      <p class="mt-3 text-base leading-relaxed text-muted-foreground">
+        {projectsCopy.showcasePage.description}
+      </p>
+    </header>
+
+    <!-- Hybrid Tabs Container (Subtle Underline Tabs + No-JS Anchor Fallback) -->
+    <div class="mt-10 scroll-mt-24" data-project-tabs>
+      <div class="mx-auto max-w-5xl overflow-x-auto border-b border-border">
+        <div
+          class="flex min-w-max items-center gap-1 sm:gap-2"
+          role="tablist"
+          aria-label={profile.accessibility.projectTabsLabel}
+        >
+          {
+            PROJECTS_SHOWCASE.map((project, index) => (
+              <a
+                href={`#${project.id}`}
+                id={`tab-${project.id}`}
+                role="tab"
+                aria-selected={index === 0 ? 'true' : 'false'}
+                aria-controls={project.id}
+                tabindex={index === 0 ? '0' : '-1'}
+                data-project-tab={project.id}
+                class="project-tab whitespace-nowrap border-b-2 border-transparent px-3 py-3 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+              >
+                {project.title}
+              </a>
+            ))
+          }
+        </div>
+      </div>
+
+      <!-- Panels: all visible without JS for full No-JS fallback; JS switches active panel cleanly -->
+      <div class="mt-10 divide-y divide-border/70" data-project-panels>
+        {
+          PROJECTS_SHOWCASE.map((project, index) => {
+            const copy = project.locales[locale];
+            const diagram = getProjectDiagram(project.id);
+            const caseStudyHref = getLocalizedPath(`/projects/${project.id}/`, locale);
+            return (
+              <article
+                id={project.id}
+                data-project-panel={project.id}
+                data-panel-index={index}
+                role="tabpanel"
+                aria-labelledby={`tab-${project.id}`}
+                tabindex="0"
+                class="scroll-mt-24 space-y-10 py-10 first:pt-0 last:pb-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+              >
+                <!-- Centered Narrative Header -->
+                <div class="mx-auto max-w-3xl">
+                  {copy.contextLabel && (
+                    <p class="font-mono text-xs font-medium text-primary">
+                      {copy.contextLabel}
+                    </p>
+                  )}
+
+                  <h2 class="mt-1.5 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+                    {project.title}
+                  </h2>
+                  <p class="mt-1.5 text-base font-medium text-muted-foreground">{copy.tagline}</p>
+                  <p class="mt-4 text-sm leading-relaxed text-muted-foreground sm:text-base">
+                    {copy.overview}
+                  </p>
+
+                  <div class="mt-5 flex flex-wrap items-center gap-3">
+                    <a href={caseStudyHref} class="btn-primary py-2">
+                      {projectsCopy.showcasePage.jumpToCaseStudy}
+                    </a>
+                    <a
+                      href={project.githubUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="btn-secondary py-2"
+                    >
+                      {projectsCopy.viewOnGithub}
+                    </a>
+                    {project.liveUrl && (
+                      <a
+                        href={project.liveUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="btn-secondary py-2"
+                      >
+                        {projectsCopy.viewLive}
+                      </a>
+                    )}
+                  </div>
+                </div>
+
+                <!-- Wider Architecture Diagram (max-w-5xl) -->
+                {diagram && (
+                  <div class="mx-auto max-w-5xl">
+                    <h3 class="mb-3 font-mono text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+                      {projectsCopy.architectureHeading}
+                    </h3>
+                    <ArchitectureDiagram
+                      diagram={diagram}
+                      locale={locale}
+                      instanceId={`tab-${project.id}`}
+                    />
+                  </div>
+                )}
+
+                <!-- Centered Highlights, Implemented vs Planned, Tech Stack & Expandable Details -->
+                <div class="mx-auto max-w-3xl space-y-8">
+                  <div>
+                    <h3 class="font-mono text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+                      {projectsCopy.engineeringHighlights}
+                    </h3>
+                    <ul class="mt-3 space-y-2.5 text-sm leading-relaxed text-muted-foreground">
+                      {copy.highlights.map((item) => (
+                        <li class="flex items-start gap-2.5">
+                          <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" aria-hidden="true" />
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  {copy.implementedItems && copy.plannedItems && (
+                    <div class="grid gap-6 border-t border-border/70 pt-6 sm:grid-cols-2">
+                      <section>
+                        <h3 class="font-mono text-xs font-semibold uppercase tracking-wider text-primary">
+                          {projectsCopy.implementedHeading}
+                        </h3>
+                        <ul class="mt-3 space-y-2 text-sm text-muted-foreground">
+                          {copy.implementedItems.map((item) => (
+                            <li class="flex items-start gap-2">
+                              <span class="mt-0.5 text-primary" aria-hidden="true">✓</span>
+                              <span>{item}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </section>
+
+                      <section>
+                        <h3 class="font-mono text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                          {projectsCopy.plannedHeading}
+                        </h3>
+                        <ul class="mt-3 space-y-2 text-sm text-muted-foreground">
+                          {copy.plannedItems.map((item) => (
+                            <li class="flex items-start gap-2">
+                              <span class="mt-0.5 text-muted-foreground" aria-hidden="true">○</span>
+                              <span>{item}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </section>
+                    </div>
+                  )}
+
+                  <div>
+                    <h3 class="mb-3 font-mono text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+                      {projectsCopy.engineeringStack}
+                    </h3>
+                    <ProjectTechStack groups={copy.techStackGroups} />
+                  </div>
+
+                  <div>
+                    <h3 class="mb-3 font-mono text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+                      {projectsCopy.technicalDetailsHeading}
+                    </h3>
+                    <div class="divide-y divide-border/70 border-y border-border/70">
+                      {copy.technicalDetails.map((detail) => (
+                        <details class="py-3.5">
+                          <summary class="cursor-pointer text-sm font-medium text-foreground hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+                            {detail.title}
+                          </summary>
+                          <p class="mt-2.5 text-sm leading-relaxed text-muted-foreground">
+                            {detail.content}
+                          </p>
+                        </details>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </article>
+            );
+          })
+        }
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-project-tabs]').forEach((root) => {
+    const tabs = Array.from(root.querySelectorAll<HTMLAnchorElement>('[data-project-tab]'));
+    const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-project-panel]'));
+    if (tabs.length === 0 || panels.length === 0) return;
+
+    root.dataset.tabsEnhanced = 'true';
+
+    const validIds = new Set(
+      tabs.map((tab) => tab.dataset.projectTab).filter((id): id is string => Boolean(id))
+    );
+
+    const activateTab = (targetId: string, focusTab = false, updateHash = false) => {
+      if (!validIds.has(targetId)) return;
+
+      tabs.forEach((tab) => {
+        const isActive = tab.dataset.projectTab === targetId;
+        tab.setAttribute('aria-selected', String(isActive));
+        tab.setAttribute('tabindex', isActive ? '0' : '-1');
+        if (isActive && focusTab) {
+          tab.focus();
+        }
+      });
+
+      panels.forEach((panel) => {
+        const isActive = panel.dataset.projectPanel === targetId;
+        panel.classList.toggle('hidden', !isActive);
+      });
+
+      if (updateHash && window.location.hash !== `#${targetId}`) {
+        history.replaceState(null, '', `#${targetId}`);
+      }
+    };
+
+    tabs.forEach((tab, index) => {
+      const id = tab.dataset.projectTab;
+      if (!id) return;
+
+      tab.addEventListener('click', (event) => {
+        event.preventDefault();
+        activateTab(id, false, true);
+      });
+
+      tab.addEventListener('keydown', (event) => {
+        let nextIndex: number | null = null;
+        if (event.key === 'ArrowRight') {
+          nextIndex = (index + 1) % tabs.length;
+        } else if (event.key === 'ArrowLeft') {
+          nextIndex = (index - 1 + tabs.length) % tabs.length;
+        } else if (event.key === 'Home') {
+          nextIndex = 0;
+        } else if (event.key === 'End') {
+          nextIndex = tabs.length - 1;
+        }
+
+        if (nextIndex !== null) {
+          event.preventDefault();
+          const nextId = tabs[nextIndex]?.dataset.projectTab;
+          if (nextId) activateTab(nextId, true, true);
+        }
+      });
+    });
+
+    const syncFromHash = () => {
+      const rawHash = window.location.hash.replace(/^#/, '');
+      const hasMatchingHash = validIds.has(rawHash);
+      const initialId = hasMatchingHash ? rawHash : (tabs[0]?.dataset.projectTab ?? '');
+      if (initialId) {
+        activateTab(initialId, false, false);
+        if (hasMatchingHash) {
+          root.scrollIntoView({ block: 'start' });
+        }
+      }
+    };
+
+    window.addEventListener('hashchange', syncFromHash);
+    syncFromHash();
+  });
+</script>

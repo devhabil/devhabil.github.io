@@ -1,0 +1,116 @@
+---
+import SectionHeading from './SectionHeading.astro';
+import GithubContributionGraph from './GithubContributionGraph.astro';
+import { DEFAULT_LOCALE, type Locale } from '../i18n/config';
+import { getProfileContent } from '../data/profile';
+import { EXTERNAL_CONTRIBUTIONS } from '../data/open-source';
+
+interface Props {
+  locale?: Locale;
+}
+
+const { locale = DEFAULT_LOCALE } = Astro.props;
+const { openSource } = getProfileContent(locale);
+---
+
+<section id="open-source" class="scroll-mt-20 border-t border-border/50 py-14 sm:py-16">
+  <div class="mx-auto max-w-5xl px-6">
+    <SectionHeading
+      eyebrow={openSource.eyebrow}
+      title={openSource.title}
+      description={openSource.description}
+    />
+
+    <div class="mx-auto max-w-3xl space-y-10">
+      <!-- External Contributions -->
+      <div>
+        <h3 class="mb-4 font-mono text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          {openSource.externalHeading}
+        </h3>
+
+        <ul class="divide-y divide-border/70 border-y border-border/70">
+          {
+            EXTERNAL_CONTRIBUTIONS.map((item) => {
+              const copy = item.locales[locale];
+              return (
+                <li class="py-5">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex flex-wrap items-center gap-2 text-xs">
+                      <span class="inline-flex items-center gap-1.5 rounded-full border border-primary/35 bg-primary/10 px-2.5 py-0.5 font-mono font-semibold uppercase tracking-wide text-primary">
+                        <span class="h-1.5 w-1.5 rounded-full bg-primary" aria-hidden="true" />
+                        {copy.statusLabel}
+                      </span>
+                      <span class="font-mono text-muted-foreground">
+                        <a
+                          href={item.repositoryUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          class="hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                        >
+                          {item.repository}
+                        </a>{' '}
+                        <a
+                          href={item.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          class="text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                        >
+                          #{item.prNumber}
+                        </a>
+                      </span>
+                      <span class="font-mono text-muted-foreground">· {item.mergedDateIso}</span>
+                    </div>
+
+                    <span class="font-mono text-xs text-muted-foreground">{item.diffStat}</span>
+                  </div>
+
+                  <h4 class="mt-2.5 text-base font-semibold tracking-tight text-foreground">
+                    <a
+                      href={item.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                    >
+                      {item.title}
+                    </a>
+                  </h4>
+
+                  <p class="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+                    {copy.summary}
+                  </p>
+
+                  <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+                    <p>
+                      <span>{openSource.relatedIssuePrefix}: </span>
+                      <a
+                        href={item.relatedIssue.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="font-mono text-foreground hover:text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                      >
+                        #{item.relatedIssue.number} ({item.relatedIssue.status})
+                      </a>
+                      <span> — {copy.relatedIssueNote}</span>
+                    </p>
+
+                    <a
+                      href={item.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="shrink-0 font-medium text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                    >
+                      {openSource.viewPrLabel} <span aria-hidden="true">→</span>
+                    </a>
+                  </div>
+                </li>
+              );
+            })
+          }
+        </ul>
+      </div>
+
+      <!-- Separate GitHub Contribution Graph -->
+      <GithubContributionGraph locale={locale} />
+    </div>
+  </div>
+</section>

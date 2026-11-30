@@ -1,0 +1,29 @@
+---
+import { SITE_IDENTITY } from '../../../data/profile';
+
+const targetPath = '/id/projects/workforce-api/';
+const canonicalTarget = new URL(targetPath, SITE_IDENTITY.siteUrl).href;
+---
+
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mengalihkan ke Workforce API | {SITE_IDENTITY.fullName}</title>
+    <meta name="robots" content="noindex, follow" />
+    <link rel="canonical" href={canonicalTarget} />
+    <meta http-equiv="refresh" content={`0; url=${targetPath}`} />
+    <script is:inline define:vars={{ targetPath }}>
+      window.location.replace(targetPath);
+    </script>
+  </head>
+  <body style="font-family: system-ui, -apple-system, sans-serif; padding: 2rem; line-height: 1.6;">
+    <main>
+      <p>
+        Halaman proyek ini telah dipindahkan ke
+        <a href={targetPath}>Workforce API ({targetPath})</a>.
+      </p>
+    </main>
+  </body>
+</html>

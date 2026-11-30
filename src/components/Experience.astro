@@ -1,73 +1,62 @@
-
 ---
 import SectionHeading from './SectionHeading.astro';
+import { DEFAULT_LOCALE, type Locale } from '../i18n/config';
+import { getProfileContent } from '../data/profile';
 
-const experiences = [
-  {
-    role: 'Backend Developer',
-    company: 'PT Bamiraci',
-    type: 'Contract',
-    period: 'Sep 2024 — Sep 2026',
-    description:
-      'Developed new backend services from scratch using Golang and Gin alongside existing Java Spring Boot applications. Designed RESTful APIs, implemented modular business logic following Clean Architecture, optimized SQL queries, and integrated RabbitMQ for asynchronous task processing.',
-  },
-  {
-    role: 'Independent Backend Developer',
-    company: 'Freelance',
-    type: 'Self-employed',
-    period: 'Sep 2024 — Jan 2026',
-    description:
-      'Built custom RESTful APIs and backend solutions for application requirements, including relational database design using PostgreSQL and MySQL. Focused on clean, maintainable code and reliable data processing.',
-  },
-  {
-    role: 'Backend Java Trainee',
-    company: 'SYNRGY Academy & BCA',
-    type: 'Bootcamp',
-    period: 'Mar 2024 — Aug 2024',
-    description:
-      'Developed SATU Banking, a core banking backend project using Java Spring Boot. Implemented RESTful APIs, OAuth2 and JWT authentication, and asynchronous event processing with Apache Kafka.',
-  },
-];
+interface Props {
+  locale?: Locale;
+}
+
+const { locale = DEFAULT_LOCALE } = Astro.props;
+const { experience } = getProfileContent(locale);
 ---
 
-<section id="experience" class="scroll-mt-20 py-24">
+<section id="experience" class="scroll-mt-20 border-t border-border/50 py-14 sm:py-16">
   <div class="mx-auto max-w-5xl px-6">
     <SectionHeading
-      eyebrow="Experience"
-      title="Professional Experience"
-      description="My journey in backend engineering, professional software development, and independent projects."
+      eyebrow={experience.eyebrow}
+      title={experience.title}
+      description={experience.description}
     />
 
-    <ol class="relative mx-auto ml-2 max-w-3xl space-y-10 border-l border-border">
-      {
-        experiences.map((exp) => (
-          <li class="relative pl-8">
-            <span
-              class="absolute -left-[6px] top-1.5 h-3 w-3 rounded-full border-2 border-primary bg-background"
-            />
+    <div class="mx-auto max-w-3xl pl-2">
+      <ol class="relative space-y-8 border-l border-border">
+        {
+          experience.items.map((exp) => (
+            <li class="relative pl-7">
+              <span
+                class="absolute -left-[6px] top-1.5 h-3 w-3 rounded-full border-2 border-primary bg-background"
+                aria-hidden="true"
+              />
 
-            <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-              <h3 class="text-base font-semibold tracking-tight">
-                {exp.role}
-              </h3>
-              <span class="text-sm font-medium text-primary">
-                · {exp.company}
-              </span>
-            </div>
+              <div class="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+                <h3 class="text-base font-semibold tracking-tight text-foreground">
+                  {exp.role}
+                </h3>
+                <span class="text-sm font-medium text-primary">
+                  · {exp.company}
+                </span>
+              </div>
 
-            <div class="mt-2 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-              <span class="rounded-full border border-border bg-secondary/60 px-3 py-1 font-medium">
-                {exp.period}
-              </span>
-              <span>{exp.type}</span>
-            </div>
+              <div class="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                <span class="font-mono text-foreground/85">{exp.period}</span>
+                <span aria-hidden="true">·</span>
+                <span>{exp.type}</span>
+                {exp.statusBadge && (
+                  <span class="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-2 py-0.5 font-medium text-primary">
+                    <span class="h-1.5 w-1.5 rounded-full bg-primary" aria-hidden="true" />
+                    {exp.statusBadge}
+                  </span>
+                )}
+              </div>
 
-            <p class="mt-3 text-sm leading-relaxed text-muted-foreground">
-              {exp.description}
-            </p>
-          </li>
-        ))
-      }
-    </ol>
+              <p class="mt-2.5 text-sm leading-relaxed text-muted-foreground">
+                {exp.description}
+              </p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
   </div>
 </section>

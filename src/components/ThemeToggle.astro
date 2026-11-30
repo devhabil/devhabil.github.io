@@ -1,8 +1,22 @@
+---
+import { DEFAULT_LOCALE, type Locale } from '../i18n/config';
+import { getProfileContent } from '../data/profile';
+
+interface Props {
+  locale?: Locale;
+}
+
+const { locale = DEFAULT_LOCALE } = Astro.props;
+const { accessibility } = getProfileContent(locale);
+---
+
 <button
   id="theme-toggle"
   type="button"
-  aria-label="Toggle color theme"
-  class="inline-flex h-9 w-9 items-center justify-center rounded-md border border-border bg-transparent text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+  aria-label={accessibility.toggleTheme}
+  data-label-light={accessibility.switchToLight}
+  data-label-dark={accessibility.switchToDark}
+  class="inline-flex h-9 w-9 items-center justify-center rounded-md border border-border bg-transparent text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
 >
   <!-- Sun (shown in dark mode — click to go light) -->
   <svg
@@ -47,8 +61,30 @@
 </button>
 
 <script>
-  document.getElementById('theme-toggle')?.addEventListener('click', () => {
+  const themeButton = document.getElementById('theme-toggle');
+
+  const syncThemeButtonState = () => {
+    if (!themeButton) return;
+    const isDark = document.documentElement.classList.contains('dark');
+    const nextLabel = isDark
+      ? themeButton.getAttribute('data-label-light')
+      : themeButton.getAttribute('data-label-dark');
+    if (nextLabel) {
+      themeButton.setAttribute('aria-label', nextLabel);
+      themeButton.setAttribute('title', nextLabel);
+    }
+  };
+
+  syncThemeButtonState();
+
+  themeButton?.addEventListener('click', () => {
     const isDark = document.documentElement.classList.toggle('dark');
-    localStorage.setItem('theme', isDark ? 'dark' : 'light');
+    document.documentElement.dataset.theme = isDark ? 'dark' : 'light';
+    try {
+      localStorage.setItem('theme', isDark ? 'dark' : 'light');
+    } catch {
+      // Ignore storage failures in restricted browsing contexts
+    }
+    syncThemeButtonState();
   });
 </script>
