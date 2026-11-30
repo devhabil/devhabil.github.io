@@ -6,13 +6,14 @@
 
 /* Light theme values */
 :root {
+  color-scheme: light;
   --background: #fafafa;
   --foreground: #09090b;
   --card: #ffffff;
   --card-foreground: #09090b;
   --popover: #ffffff;
   --popover-foreground: #09090b;
-  --primary: #059669;
+  --primary: #047857;
   --primary-foreground: #ffffff;
   --secondary: #f4f4f5;
   --secondary-foreground: #18181b;
@@ -23,12 +24,21 @@
   --destructive: #dc2626;
   --border: #e4e4e7;
   --input: #e4e4e7;
-  --ring: #10b981;
+  --ring: #047857;
   --radius: 0.625rem;
+  --diagram-surface: #f8fafc;
+  --diagram-edge: #3f3f46;
+  --diagram-label-bg: #ffffff;
+  --contrib-0: #e4e4e7;
+  --contrib-1: #a7f3d0;
+  --contrib-2: #34d399;
+  --contrib-3: #059669;
+  --contrib-4: #065f46;
 }
 
 /* Dark theme values (default) */
 .dark {
+  color-scheme: dark;
   --background: #09090b;
   --foreground: #fafafa;
   --card: #101013;
@@ -47,6 +57,14 @@
   --border: #232327;
   --input: #27272a;
   --ring: #34d399;
+  --diagram-surface: #0d0d10;
+  --diagram-edge: #a1a1aa;
+  --diagram-label-bg: #18181b;
+  --contrib-0: #1c1c1f;
+  --contrib-1: #064e3b;
+  --contrib-2: #047857;
+  --contrib-3: #10b981;
+  --contrib-4: #34d399;
 }
 
 @theme inline {
@@ -95,14 +113,50 @@
   ::selection {
     @apply bg-primary/25;
   }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
 }
 
 @layer components {
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-6 py-2.5 text-sm font-medium text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring;
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring;
   }
 
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-border bg-background px-6 py-2.5 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring;
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-border bg-background px-5 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring;
+  }
+
+  .arch-node:focus-visible .arch-node-rect {
+    stroke: var(--ring);
+    stroke-width: 2.75;
+  }
+
+  .arch-trigger[data-selected='true'] {
+    border-color: color-mix(in srgb, var(--primary) 50%, transparent);
+    background-color: color-mix(in srgb, var(--primary) 12%, transparent);
+    color: var(--primary);
+  }
+
+  .project-tab[aria-selected='true'] {
+    border-bottom-color: var(--primary);
+    color: var(--foreground);
+  }
+
+  [data-tabs-enhanced='true'] [data-project-panels] > [data-project-panel] {
+    padding-top: 0;
+    padding-bottom: 0;
+    border-top-width: 0;
   }
 }

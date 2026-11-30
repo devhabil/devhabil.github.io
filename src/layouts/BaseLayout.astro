@@ -1,96 +1,176 @@
-
 ---
 import '@fontsource-variable/inter';
 import '../styles/global.css';
 import Navbar from '../components/Navbar.astro';
 import Footer from '../components/Footer.astro';
+import {
+  DEFAULT_LOCALE,
+  LOCALE_META,
+  getAlternateLocale,
+  getLocalizedPath,
+  type Locale,
+} from '../i18n/config';
+import { SITE_IDENTITY, getProfileContent } from '../data/profile';
 
 interface Props {
   title?: string;
   description?: string;
+  locale?: Locale;
+  ogType?: 'website' | 'article';
+  alternatePaths?: Partial<Record<Locale, string>>;
+  hreflangPaths?: Partial<Record<Locale, string>>;
+  publishedTime?: string;
+  modifiedTime?: string;
+  noindex?: boolean;
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+}
+
+function serializeJsonLd(schema: Record<string, unknown>): string {
+  return JSON.stringify(schema)
+    .replaceAll('<', '\\u003c')
+    .replaceAll('>', '\\u003e')
+    .replaceAll('&', '\\u0026')
+    .replaceAll('\u2028', '\\u2028')
+    .replaceAll('\u2029', '\\u2029');
 }
 
 const {
   title,
-  description = 'Software Engineer with 2 years of professional experience in backend development, API design, and business applications. Available for full-time and freelance opportunities.',
+  description,
+  locale = DEFAULT_LOCALE,
+  ogType = 'website',
+  alternatePaths,
+  hreflangPaths,
+  publishedTime,
+  modifiedTime,
+  noindex = false,
+  jsonLd,
 } = Astro.props;
 
-const siteName = 'Muhammad Habil Arifin';
+const profile = getProfileContent(locale);
+const localeMeta = LOCALE_META[locale];
+const alternateLocale = getAlternateLocale(locale);
+const alternateLocaleMeta = LOCALE_META[alternateLocale];
 
+const siteOrigin = Astro.site?.toString() ?? SITE_IDENTITY.siteUrl;
+const resolvedDescription = description ?? profile.seo.defaultDescription;
 const fullTitle = title
-  ? `${title} | ${siteName}`
-  : `${siteName} | Software Engineer`;
+  ? `${title} | ${SITE_IDENTITY.fullName}`
+  : profile.seo.defaultTitle;
 
-const canonicalURL = new URL(
-  Astro.url.pathname,
-  'https://devhabil.github.io'
-).href;
+const canonicalURL = new URL(Astro.url.pathname, siteOrigin).href;
+
+const switchEnPath = alternatePaths?.en ?? getLocalizedPath(Astro.url.pathname, 'en');
+const switchIdPath = alternatePaths?.id ?? getLocalizedPath(Astro.url.pathname, 'id');
+
+const resolvedHreflangEn = hreflangPaths
+  ? hreflangPaths.en
+  : (alternatePaths?.en ?? getLocalizedPath(Astro.url.pathname, 'en'));
+const resolvedHreflangId = hreflangPaths
+  ? hreflangPaths.id
+  : (alternatePaths?.id ?? getLocalizedPath(Astro.url.pathname, 'id'));
+
+const enUrl = resolvedHreflangEn ? new URL(resolvedHreflangEn, siteOrigin).href : undefined;
+const idUrl = resolvedHreflangId ? new URL(resolvedHreflangId, siteOrigin).href : undefined;
+const hasBilingualPair = Boolean(enUrl && idUrl);
+
+const jsonLdEntries = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
 ---
 
 <!doctype html>
-<html lang="en" class="dark">
+<html lang={localeMeta.htmlLang} class="dark">
   <head>
     <!-- Basic Metadata -->
     <meta charset="utf-8" />
-    <meta
-      name="viewport"
-      content="width=device-width, initial-scale=1"
-    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)" />
 
     <!-- Primary SEO -->
     <title>{fullTitle}</title>
-    <meta name="description" content={description} />
+    <meta name="description" content={resolvedDescription} />
+    <meta name="author" content={SITE_IDENTITY.fullName} />
     <meta name="generator" content={Astro.generator} />
+    {noindex && <meta name="robots" content="noindex, follow" />}
 
-    <!-- Canonical URL -->
-    <link rel="canonical" href={canonicalURL} />
+    <!-- Canonical & Internationalization -->
+    {!noindex && <link rel="canonical" href={canonicalURL} />}
+    {
+      !noindex && (
+        <>
+          {enUrl && <link rel="alternate" hreflang="en" href={enUrl} />}
+          {idUrl && <link rel="alternate" hreflang="id" href={idUrl} />}
+          {hasBilingualPair && enUrl && <link rel="alternate" hreflang="x-default" href={enUrl} />}
+        </>
+      )
+    }
 
     <!-- Favicon -->
-    <link
-      rel="icon"
-      type="image/svg+xml"
-      href="/favicon.svg"
-    />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 
     <!-- Open Graph -->
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content={siteName} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={SITE_IDENTITY.fullName} />
     <meta property="og:title" content={fullTitle} />
-    <meta
-      property="og:description"
-      content={description}
-    />
+    <meta property="og:description" content={resolvedDescription} />
     <meta property="og:url" content={canonicalURL} />
+    <meta property="og:locale" content={localeMeta.ogLocale} />
+    {!noindex && hasBilingualPair && (
+      <meta property="og:locale:alternate" content={alternateLocaleMeta.ogLocale} />
+    )}
+    {ogType === 'article' && publishedTime && (
+      <meta property="article:published_time" content={publishedTime} />
+    )}
+    {ogType === 'article' && modifiedTime && (
+      <meta property="article:modified_time" content={modifiedTime} />
+    )}
+    {ogType === 'article' && (
+      <meta property="article:author" content={SITE_IDENTITY.fullName} />
+    )}
 
     <!-- Twitter / X -->
     <meta name="twitter:card" content="summary" />
     <meta name="twitter:title" content={fullTitle} />
-    <meta
-      name="twitter:description"
-      content={description}
-    />
+    <meta name="twitter:description" content={resolvedDescription} />
 
-    <!-- Theme Initialization -->
+    <!-- Structured Data -->
+    {
+      jsonLdEntries.map((schema) => (
+        <script is:inline type="application/ld+json" set:html={serializeJsonLd(schema)} />
+      ))
+    }
+
+    <!-- Theme Initialization (dark by default, persisted in localStorage) -->
     <script is:inline>
       (() => {
-        const stored = localStorage.getItem('theme');
-        const dark = stored ? stored === 'dark' : true;
-
-        document.documentElement.classList.toggle(
-          'dark',
-          dark
-        );
+        try {
+          const stored = localStorage.getItem('theme');
+          const isDark = stored ? stored === 'dark' : true;
+          document.documentElement.classList.toggle('dark', isDark);
+          document.documentElement.dataset.theme = isDark ? 'dark' : 'light';
+        } catch {
+          document.documentElement.classList.add('dark');
+          document.documentElement.dataset.theme = 'dark';
+        }
       })();
     </script>
   </head>
 
-  <body class="flex min-h-screen flex-col">
-    <Navbar />
+  <body class="flex min-h-screen flex-col bg-background text-foreground">
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-primary-foreground focus:shadow-lg focus:outline-2 focus:outline-offset-2 focus:outline-ring"
+    >
+      {profile.accessibility.skipToContent}
+    </a>
 
-    <main class="flex-1">
+    <Navbar locale={locale} enHref={switchEnPath} idHref={switchIdPath} />
+
+    <main id="main-content" tabindex="-1" class="flex-1 focus:outline-none">
       <slot />
     </main>
 
-    <Footer />
+    <Footer locale={locale} />
   </body>
 </html>

@@ -1,0 +1,64 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Hero from '../Hero.astro';
+import About from '../About.astro';
+import Experience from '../Experience.astro';
+import Skills from '../Skills.astro';
+import Projects from '../Projects.astro';
+import OpenSource from '../OpenSource.astro';
+import Contact from '../Contact.astro';
+import { DEFAULT_LOCALE, getLocalizedPath, type Locale } from '../../i18n/config';
+import { SITE_IDENTITY, getProfileContent } from '../../data/profile';
+
+interface Props {
+  locale?: Locale;
+}
+
+const { locale = DEFAULT_LOCALE } = Astro.props;
+const profile = getProfileContent(locale);
+const pageUrl = new URL(getLocalizedPath('/', locale), SITE_IDENTITY.siteUrl).href;
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Person',
+    name: SITE_IDENTITY.fullName,
+    url: SITE_IDENTITY.siteUrl,
+    jobTitle: SITE_IDENTITY.jobTitle,
+    description: profile.seo.defaultDescription,
+    sameAs: [SITE_IDENTITY.githubUrl, SITE_IDENTITY.linkedinUrl],
+    knowsAbout: [
+      'Software Engineering',
+      'Go',
+      'Python',
+      'TypeScript',
+      'Backend Systems',
+      'Software Architecture',
+      'Full-Stack Applications',
+      'RESTful APIs',
+      'PostgreSQL',
+      'Redis',
+      'Vue.js',
+      'AI-Assisted Development',
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: SITE_IDENTITY.fullName,
+    url: pageUrl,
+    inLanguage: locale,
+    description: profile.seo.defaultDescription,
+  },
+];
+---
+
+<BaseLayout locale={locale} description={profile.seo.defaultDescription} jsonLd={jsonLd}>
+  <Hero locale={locale} />
+  <About locale={locale} />
+  <Experience locale={locale} />
+  <Skills locale={locale} />
+  <Projects locale={locale} />
+  <OpenSource locale={locale} />
+  <Contact locale={locale} />
+</BaseLayout>

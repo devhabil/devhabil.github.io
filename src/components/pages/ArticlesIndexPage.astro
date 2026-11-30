@@ -1,0 +1,136 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Badge from '../Badge.astro';
+import {
+  DEFAULT_LOCALE,
+  formatDate,
+  getLocalizedPath,
+  type Locale,
+} from '../../i18n/config';
+import { SITE_IDENTITY, getProfileContent } from '../../data/profile';
+import {
+  estimateReadingTimeMinutes,
+  getArticleUrl,
+  getPublishedArticles,
+} from '../../lib/articles';
+
+interface Props {
+  locale?: Locale;
+}
+
+const { locale = DEFAULT_LOCALE } = Astro.props;
+const profile = getProfileContent(locale);
+const articlesCopy = profile.articles;
+const publishedArticles = await getPublishedArticles(locale);
+
+const projectsHref = getLocalizedPath('/projects/', locale);
+const homeHref = getLocalizedPath('/', locale);
+const pageUrl = new URL(getLocalizedPath('/articles/', locale), SITE_IDENTITY.siteUrl).href;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: articlesCopy.title,
+  description: profile.seo.articlesDescription,
+  url: pageUrl,
+  inLanguage: locale,
+};
+---
+
+<BaseLayout
+  title={profile.seo.articlesTitle}
+  description={profile.seo.articlesDescription}
+  locale={locale}
+  alternatePaths={{
+    en: '/articles/',
+    id: '/id/articles/',
+  }}
+  jsonLd={jsonLd}
+>
+  <section class="mx-auto max-w-3xl px-6 pb-20 pt-14 sm:pt-16">
+    <header>
+      <h1 class="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+        {articlesCopy.title}
+      </h1>
+      <p class="mt-3 text-base leading-relaxed text-muted-foreground">
+        {articlesCopy.description}
+      </p>
+    </header>
+
+    {
+      publishedArticles.length === 0 ? (
+        <div class="mt-10 border-t border-border/70 pt-8">
+          <h2 class="text-lg font-semibold tracking-tight text-foreground">
+            {articlesCopy.emptyState.title}
+          </h2>
+          <p class="mt-2 max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
+            {articlesCopy.emptyState.description}
+          </p>
+          <div class="mt-6 flex flex-wrap items-center gap-4 text-sm font-medium">
+            <a
+              href={projectsHref}
+              class="text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            >
+              {articlesCopy.emptyState.browseProjectsCta} <span aria-hidden="true">→</span>
+            </a>
+            <a
+              href={homeHref}
+              class="text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            >
+              {articlesCopy.emptyState.backHomeCta}
+            </a>
+          </div>
+        </div>
+      ) : (
+        <ul class="mt-10 divide-y divide-border/70 border-y border-border/70">
+          {publishedArticles.map((article) => {
+            const url = getArticleUrl(article);
+            const readingTime = estimateReadingTimeMinutes(article);
+            return (
+              <li class="py-6">
+                <article class="group relative">
+                  <div class="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                    {article.data.series && <Badge text={article.data.series} variant="primary" />}
+                    {article.data.category && <Badge text={article.data.category} />}
+                    <time datetime={article.data.pubDate.toISOString()}>
+                      {formatDate(article.data.pubDate, locale)}
+                    </time>
+                    <span aria-hidden="true">·</span>
+                    <span>
+                      {readingTime} {articlesCopy.readingTimeSuffix}
+                    </span>
+                  </div>
+
+                  <h2 class="mt-2.5 text-xl font-semibold tracking-tight text-foreground transition-colors group-hover:text-primary">
+                    <a
+                      href={url}
+                      class="after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-ring"
+                    >
+                      {article.data.title}
+                    </a>
+                  </h2>
+
+                  <p class="mt-2 text-sm leading-relaxed text-muted-foreground sm:text-base">
+                    {article.data.excerpt}
+                  </p>
+
+                  <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex flex-wrap gap-1.5">
+                      {article.data.tags.map((tag) => (
+                        <Badge text={tag} />
+                      ))}
+                    </div>
+
+                    <span class="inline-flex items-center gap-1 text-sm font-medium text-primary">
+                      {articlesCopy.readArticle} <span aria-hidden="true">→</span>
+                    </span>
+                  </div>
+                </article>
+              </li>
+            );
+          })}
+        </ul>
+      )
+    }
+  </section>
+</BaseLayout>

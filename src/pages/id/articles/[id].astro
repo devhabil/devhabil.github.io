@@ -1,0 +1,16 @@
+---
+import ArticleDetailPage from '../../../components/pages/ArticleDetailPage.astro';
+import { getArticleSlug, getPublishedArticles } from '../../../lib/articles';
+
+export async function getStaticPaths() {
+  const articles = await getPublishedArticles('id');
+  return articles.map((article) => ({
+    params: { id: getArticleSlug(article) },
+    props: { article },
+  }));
+}
+
+const { article } = Astro.props;
+---
+
+<ArticleDetailPage article={article} locale="id" />

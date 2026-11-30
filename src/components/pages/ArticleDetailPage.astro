@@ -1,0 +1,173 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Badge from '../Badge.astro';
+import {
+  DEFAULT_LOCALE,
+  formatDate,
+  getAlternateLocale,
+  getLocalizedPath,
+  type Locale,
+} from '../../i18n/config';
+import { SITE_IDENTITY, getProfileContent } from '../../data/profile';
+import {
+  estimateReadingTimeMinutes,
+  findTranslatedArticle,
+  getArticleUrl,
+  type ArticleEntry,
+} from '../../lib/articles';
+
+interface Props {
+  article: ArticleEntry;
+  locale?: Locale;
+}
+
+const { article, locale = DEFAULT_LOCALE } = Astro.props;
+const { Content } = await render(article);
+const profile = getProfileContent(locale);
+const articlesCopy = profile.articles;
+
+const targetLocale = getAlternateLocale(locale);
+const translatedArticle = await findTranslatedArticle(article, targetLocale);
+
+const articlesIndexHref = getLocalizedPath('/articles/', locale);
+const alternateArticlesIndexHref = getLocalizedPath('/articles/', targetLocale);
+const translatedUrl = translatedArticle ? getArticleUrl(translatedArticle) : undefined;
+const currentPath = getArticleUrl(article);
+const canonicalUrl = new URL(currentPath, SITE_IDENTITY.siteUrl).href;
+
+const alternatePaths: Partial<Record<Locale, string>> = {
+  [locale]: currentPath,
+  [targetLocale]: translatedUrl ?? alternateArticlesIndexHref,
+};
+
+const hreflangPaths: Partial<Record<Locale, string>> = {
+  [locale]: currentPath,
+  ...(translatedUrl ? { [targetLocale]: translatedUrl } : {}),
+};
+
+const readingTime = estimateReadingTimeMinutes(article);
+const publishedIso = article.data.pubDate.toISOString();
+const modifiedIso = article.data.updatedDate?.toISOString();
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: article.data.title,
+  description: article.data.excerpt,
+  datePublished: publishedIso,
+  ...(modifiedIso ? { dateModified: modifiedIso } : {}),
+  inLanguage: locale,
+  url: canonicalUrl,
+  author: {
+    '@type': 'Person',
+    name: SITE_IDENTITY.fullName,
+    url: SITE_IDENTITY.siteUrl,
+  },
+};
+---
+
+<BaseLayout
+  title={article.data.title}
+  description={article.data.excerpt}
+  locale={locale}
+  ogType="article"
+  alternatePaths={alternatePaths}
+  hreflangPaths={hreflangPaths}
+  publishedTime={publishedIso}
+  modifiedTime={modifiedIso}
+  jsonLd={jsonLd}
+>
+  <article class="mx-auto max-w-3xl px-6 pb-24 pt-12 sm:pt-16">
+    <a
+      href={articlesIndexHref}
+      class="inline-flex items-center gap-2 rounded-md text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+    >
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="m12 19-7-7 7-7"></path>
+        <path d="M19 12H5"></path>
+      </svg>
+      {articlesCopy.backToArticles}
+    </a>
+
+    <header class="mt-8 border-b border-border pb-8">
+      <div class="flex flex-wrap items-center gap-2">
+        {article.data.series && <Badge text={article.data.series} variant="primary" />}
+        {article.data.category && <Badge text={article.data.category} />}
+      </div>
+
+      <h1 class="mt-4 text-3xl font-bold tracking-tight text-foreground sm:text-5xl">
+        {article.data.title}
+      </h1>
+
+      <p class="mt-4 text-lg leading-relaxed text-muted-foreground">
+        {article.data.excerpt}
+      </p>
+
+      <div class="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
+        <span>
+          {articlesCopy.publishedOn}{' '}
+          <time datetime={publishedIso} class="font-medium text-foreground">
+            {formatDate(article.data.pubDate, locale)}
+          </time>
+        </span>
+
+        {
+          article.data.updatedDate && (
+            <span>
+              · {articlesCopy.updatedOn}{' '}
+              <time datetime={modifiedIso} class="font-medium text-foreground">
+                {formatDate(article.data.updatedDate, locale)}
+              </time>
+            </span>
+          )
+        }
+
+        <span>
+          · {readingTime} {articlesCopy.readingTimeSuffix}
+        </span>
+      </div>
+
+      {
+        translatedUrl && (
+          <div class="mt-5">
+            <a
+              href={translatedUrl}
+              hreflang={targetLocale}
+              class="inline-flex items-center gap-1.5 rounded-md border border-border bg-secondary/50 px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:border-primary/40 hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            >
+              {articlesCopy.translationAvailable}
+            </a>
+          </div>
+        )
+      }
+
+      {
+        article.data.tags.length > 0 && (
+          <div class="mt-5 flex flex-wrap gap-2">
+            {article.data.tags.map((tag) => (
+              <Badge text={tag} />
+            ))}
+          </div>
+        )
+      }
+    </header>
+
+    <div
+      class="prose prose-zinc dark:prose-invert mt-10 max-w-none prose-headings:font-bold prose-headings:tracking-tight prose-p:leading-relaxed prose-a:text-primary prose-li:marker:text-primary/60 prose-pre:border prose-pre:border-border prose-pre:bg-card"
+    >
+      <Content />
+    </div>
+  </article>
+</BaseLayout>
