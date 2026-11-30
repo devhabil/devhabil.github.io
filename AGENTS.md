@@ -20,3 +20,7 @@ Consult these guides before working on related tasks:
 - [Adding or managing content](https://docs.astro.build/en/guides/content-collections/)
 - [Adding styles or using Tailwind](https://docs.astro.build/en/guides/styling/)
 - [Supporting multiple languages](https://docs.astro.build/en/guides/internationalization/)
+
+## AI Development Workflow
+
+This repository adopts the AI Development Workflow framework under `.ai-workflow/` with Antigravity runtime manifests in `.agents/`. See `.ai-workflow/core/README.md` for canonical governance, security boundaries, skills, and workflow standards.

@@ -16,6 +16,20 @@ pnpm-debug.log*
 # environment variables
 .env
 .env.production
+.env.*
+*.env
+!.env.example
+!.env.template
+!.env.sample
+
+# sensitive files and local secrets
+*.pem
+*.key
+*.dump
+*.pgdump
+*.sqlite3
+mcp_config.local.json
+mcp_oauth_tokens.json
 
 # macOS-specific files
 .DS_Store

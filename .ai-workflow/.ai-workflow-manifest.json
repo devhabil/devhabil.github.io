@@ -1,0 +1,346 @@
+{
+    "schemaVersion":  1,
+    "status":  "COMPLETE",
+    "adapter":  "antigravity",
+    "language":  "none",
+    "frameworkSubdir":  ".ai-workflow",
+    "securityIncluded":  true,
+    "securityReady":  true,
+    "files":  [
+                  {
+                      "relPath":  ".ai-workflow/core/README.md",
+                      "sha256":  "710e32cc1045dfef89d84e80887907f7bf48a8ae583fbb15871f2d02dcc9850d",
+                      "kind":  "copy"
+                  },
+                  {
+                      "relPath":  ".ai-workflow/core/SAFETY_AND_GOVERNANCE.md",
+                      "sha256":  "96a76310cd96d87cbb1354a6eee4e1a25ce777d0e62864ece5051009f08af213",
+                      "kind":  "copy"
+                  },
+                  {
+                      "relPath":  ".ai-workflow/core/ENGINEERING_STANDARDS.md",
+                      "sha256":  "470658c494aaf296fb02f7a30c54c9e02445ad66054100ee9a7485a5591bf2df",
+                      "kind":  "copy"
+                  },
+                  {
+                      "relPath":  ".ai-workflow/core/CONTEXT_AND_CONTINUITY.md",
+                      "sha256":  "7b236f188479042107122a5c78721f0147865a5b94cf2ee77bf9b8892e0e68a6",
+                      "kind":  "copy"
+                  },
+                  {
+                      "relPath":  ".ai-workflow/core/OPERATING_MODES.md",
+                      "sha256":  "55340f1dcb1abf5d961fc1b393bef44ede44533e3c5b6af6e442d3d30bb82732",
+                      "kind":  "copy"
+                  },
+                  {
+                      "relPath":  ".ai-workflow/core/PREFERENCES.md",
+                      "sha256":  "033cf2386b019c4353f0a0275b5f49f7c7ee82bffe6634f3710603ecbea130cf",
+                      "kind":  "copy"
+                  },
+                  {
+                      "relPath":  ".ai-workflow/workflows/README.md",
+                      "sha256":  "19b36e0edab72c009d963022b8e1c3f6d525bb9c95760fcd18284196a26c742c",
+                      "kind":  "copy"
+                  },
+                  {
+                      "relPath":  ".ai-workflow/workflows/PROMPT_REFINEMENT.md",
+                      "sha256":  "dc81f4d60f9a7f834dadbd0ac0439f716b6177465dfd96dc5a47eb871a7705e6",
+                      "kind":  "copy"
+                  },
+                  {
+                      "relPath":  ".ai-workflow/workflows/TICKET_ANALYSIS.md",
+                      "sha256":  "68abe94f3b6463cdb72b7cf086da2f78a27941a7a05a04b448b18b710ce05ebd",
+                      "kind":  "copy"
+                  },
+                  {
+                      "relPath":  ".ai-workflow/workflows/IMPLEMENTATION_PLANNING.md",
+                      "sha256":  "0c7fd4a8e46a7735173c5cb99465875da0f730f6241da03f1a2e75ad088d509a",
+                      "kind":  "copy"
+                  },
+                  {
+                      "relPath":  ".ai-workflow/workflows/TESTING.md",
+                      "sha256":  "3e4ecbc3ea766529181a59df5af19634826a1af30d2123fa0b980522564df039",
+                      "kind":  "copy"
+                  },
+                  {
+                      "relPath":  ".ai-workflow/workflows/CODE_REVIEW.md",
+                      "sha256":  "ed403d2b509e5cc8e5c0c8ddfd3a220645394d55f66517f1797b81ac47ec9417",
+                      "kind":  "copy"
+                  },
+                  {
+                      "relPath":  ".ai-workflow/workflows/SECURITY_REVIEW.md",
+                      "sha256":  "cc020fdf856b4e05b44b3efc381e2e5b802db7ec1cb7fb0a0d173e8a98ff8d0a",
+                      "kind":  "copy"
+                  },
+                  {
+                      "relPath":  ".ai-workflow/workflows/CONTEXT_HANDOFF.md",
+                      "sha256":  "c2c0cf04f7cdad73a9de124d28e67c3b9feb6e86af1bf92c4e0316ac6373b955",
+                      "kind":  "copy"
+                  },
+                  {
+                      "relPath":  ".ai-workflow/workflows/PULL_REQUEST.md",
+                      "sha256":  "acf36b5cfeae5e3538bdc3ce6e4694ea8f7bd0efcce69f91a322662e450d2afd",
+                      "kind":  "copy"
+                  },
+                  {
+                      "relPath":  ".ai-workflow/templates/README.md",
+                      "sha256":  "0b045945f39394aeb734f0d16059b279e4b1d0bd1d3897f7f75df4166435204a",
+                      "kind":  "copy"
+                  },
+                  {
+                      "relPath":  ".ai-workflow/templates/REFINED_PROMPT.md",
+                      "sha256":  "fefd3ccddd5c8fc346debafb441c4b703962fcd91e05e75e45ed1111daa5379e",
+                      "kind":  "copy"
+                  },
+                  {
+                      "relPath":  ".ai-workflow/templates/TICKET_ANALYSIS.md",
+                      "sha256":  "9501f107e93ef8cdae4c8b614b91f2dae468d4852a430e73d08686b187c5012b",
+                      "kind":  "copy"
+                  },
+                  {
+                      "relPath":  ".ai-workflow/templates/IMPLEMENTATION_PLAN.md",
+                      "sha256":  "6a57917578578088838bbea4f1ce051fa571db1e08cdcf6d3cf0331e5973da06",
+                      "kind":  "copy"
+                  },
+                  {
+                      "relPath":  ".ai-workflow/templates/TEST_REPORT.md",
+                      "sha256":  "ca61c15137e52e6bdac31d171970639f45c65cb7c6c51abbb302a001c2db5255",
+                      "kind":  "copy"
+                  },
+                  {
+                      "relPath":  ".ai-workflow/templates/CODE_REVIEW.md",
+                      "sha256":  "dbcafcd1a69e5fe392fc6d17c7610cd0d324178e19b2384fe68a74c1583b720c",
+                      "kind":  "copy"
+                  },
+                  {
+                      "relPath":  ".ai-workflow/templates/SECURITY_REVIEW.md",
+                      "sha256":  "aa8192575604a6a7b8af7cbf70b6406daf8d3ccd998401c5043fedd22905fe19",
+                      "kind":  "copy"
+                  },
+                  {
+                      "relPath":  ".ai-workflow/templates/CONTEXT_HANDOFF.md",
+                      "sha256":  "d9192a5c8cd55da2b0195645f301355a9d645cb7fffb387e1750d1057a58f717",
+                      "kind":  "copy"
+                  },
+                  {
+                      "relPath":  ".ai-workflow/templates/PULL_REQUEST.md",
+                      "sha256":  "bba48c1f2979bbc8649cc92d9d8324e713730373002be3d115dd465b869c29f7",
+                      "kind":  "copy"
+                  },
+                  {
+                      "relPath":  ".ai-workflow/templates/ADR.md",
+                      "sha256":  "412c49ad9dc6c37a787ab4b00ed9d05fc41172c76f063384b649850db194dd9b",
+                      "kind":  "copy"
+                  },
+                  {
+                      "relPath":  ".ai-workflow/prompts/README.md",
+                      "sha256":  "61cf5a7442b7e8cad25de6e885a87861ede30f28386142e9f900272c124b0755",
+                      "kind":  "copy"
+                  },
+                  {
+                      "relPath":  ".ai-workflow/prompts/SDLC_WORKFLOW_PROMPTS.md",
+                      "sha256":  "7a7d83e993dc9fd8b0840b3a8a0dd73b2d8469d3b6653b81080fd761dc88a2e0",
+                      "kind":  "copy"
+                  },
+                  {
+                      "relPath":  ".ai-workflow/prompts/CONTEXT_ENGINEERING_PROMPTS.md",
+                      "sha256":  "f26ce6d7bc9a2e465d3b703d675be829891eae0f0d8a99fb325f1655400822e9",
+                      "kind":  "copy"
+                  },
+                  {
+                      "relPath":  ".ai-workflow/prompts/LEARNING_MENTORSHIP_PROMPTS.md",
+                      "sha256":  "b7289d1f626ba59432d241f66e4281c0e802b10727db71c821654d17c7e364de",
+                      "kind":  "copy"
+                  },
+                  {
+                      "relPath":  ".ai-workflow/skills/README.md",
+                      "sha256":  "f0e8ea01e7007a5e8243a8dbea6fed3d5c6607534440c65e9d062a39405a50bd",
+                      "kind":  "copy"
+                  },
+                  {
+                      "relPath":  ".ai-workflow/skills/requirement-refinement/SKILL.md",
+                      "sha256":  "437f6338739e6685ce3736171fda4c3e9f06540e71ec40882bfbdf80d731819b",
+                      "kind":  "copy"
+                  },
+                  {
+                      "relPath":  ".ai-workflow/skills/implementation-planning/SKILL.md",
+                      "sha256":  "a135e6cfb65e3a41b6403005d6dc844a8d266f930a1daba1243ba204ada410fa",
+                      "kind":  "copy"
+                  },
+                  {
+                      "relPath":  ".ai-workflow/skills/software-testing/SKILL.md",
+                      "sha256":  "444d4a88735abf08c8a428a61d4f71d93476d68937625c9feffb7990f0bca20b",
+                      "kind":  "copy"
+                  },
+                  {
+                      "relPath":  ".ai-workflow/skills/code-review/SKILL.md",
+                      "sha256":  "28031e0a3027b1a7495c31127a3502b0d3addb7219d0be9fc6e269dce052389f",
+                      "kind":  "copy"
+                  },
+                  {
+                      "relPath":  ".ai-workflow/skills/security-review/SKILL.md",
+                      "sha256":  "dde5b65a70c846e78b6596d9b35ba9ef2ef9dea1ba1cfe162102b78e2bbb043a",
+                      "kind":  "copy"
+                  },
+                  {
+                      "relPath":  ".ai-workflow/skills/context-engineering/SKILL.md",
+                      "sha256":  "18d1e51190586a6d1426d73f286e997670cc453f4ff403c5061385162197890c",
+                      "kind":  "copy"
+                  },
+                  {
+                      "relPath":  ".ai-workflow/skills/pull-request-preparation/SKILL.md",
+                      "sha256":  "0faceeca2ee2ba0b28a31d7a1f02530a1bbc04cbe39b0c0f28b796141d6cb764",
+                      "kind":  "copy"
+                  },
+                  {
+                      "relPath":  ".ai-workflow/skills/learning-mentorship/SKILL.md",
+                      "sha256":  "1b84d20f686523899a8ce41244185a0fa264028901710a297ac0cc0f0a032195",
+                      "kind":  "copy"
+                  },
+                  {
+                      "relPath":  ".ai-workflow/agents/README.md",
+                      "sha256":  "d1db1dcb43cfc59458f405ee05500e18531ae6ef7bf5e8baa55ea3dd8d6b18bc",
+                      "kind":  "copy"
+                  },
+                  {
+                      "relPath":  ".ai-workflow/agents/ORCHESTRATOR.md",
+                      "sha256":  "6eff2f493c974b5f0e8d09721f9055ca56c4fda5e830c7c210923fe2f3000931",
+                      "kind":  "copy"
+                  },
+                  {
+                      "relPath":  ".ai-workflow/agents/ARCHITECT.md",
+                      "sha256":  "bd281fb2b0d1da2b07fc1e2f07844b45889b274de2e013e7f895b6dd71b53ef5",
+                      "kind":  "copy"
+                  },
+                  {
+                      "relPath":  ".ai-workflow/agents/IMPLEMENTER.md",
+                      "sha256":  "58e4e7d5caaca0735e9b1cf84a09c16793caacffce13adde1d009219003eb26f",
+                      "kind":  "copy"
+                  },
+                  {
+                      "relPath":  ".ai-workflow/agents/TEST_ENGINEER.md",
+                      "sha256":  "102163fbd07536a875f50f08caf8445b8dfc75b325f912c789ab07ba3772c802",
+                      "kind":  "copy"
+                  },
+                  {
+                      "relPath":  ".ai-workflow/agents/CODE_REVIEWER.md",
+                      "sha256":  "7348d673aaa0a76e3a962bbcc544ae777b58f8c76a80f6dd331adb309bcaa720",
+                      "kind":  "copy"
+                  },
+                  {
+                      "relPath":  ".ai-workflow/agents/SECURITY_REVIEWER.md",
+                      "sha256":  "eb34de6a576b3e064c98ee03b7bf3c357350c227f1c152fd87236ecd960e6c41",
+                      "kind":  "copy"
+                  },
+                  {
+                      "relPath":  ".ai-workflow/agents/MENTOR.md",
+                      "sha256":  "c77fba260bafaa3a7fa2c272963bc53ba90edcfdb9f00fd9cfe2bb4045c876a4",
+                      "kind":  "copy"
+                  },
+                  {
+                      "relPath":  ".ai-workflow/scripts/agy-secret-guard.ps1",
+                      "sha256":  "a9639fa0593e2697d483b21cf175ef5b8f53139290649886b98c027cdd84b0f2",
+                      "kind":  "copy"
+                  },
+                  {
+                      "relPath":  ".ai-workflow/scripts/scan-secrets.ps1",
+                      "sha256":  "504707a14570e7cc19a76a69915a44a1fa9679ea6f8cfbb6ee7bb3325d3a832d",
+                      "kind":  "copy"
+                  },
+                  {
+                      "relPath":  ".ai-workflow/.gitleaks.toml",
+                      "sha256":  "1c621e897d7cb0b5e4803734aa2fd09e382cd6cc390e238cb88adae7752b0bdf",
+                      "kind":  "copy"
+                  },
+                  {
+                      "relPath":  ".ai-workflow/.env.example",
+                      "sha256":  "353d7fb2c7fcbe459b196fe7bb6c20dbd97656dcd59a719ecb6b5598198f1111",
+                      "kind":  "copy"
+                  },
+                  {
+                      "relPath":  ".ai-workflow/adapters/antigravity/permissions.deny.json",
+                      "sha256":  "4ed10accefd1d549c3b4d7b6a7eb5aaf346597abd11a85a5de5788bee422e3aa",
+                      "kind":  "copy"
+                  },
+                  {
+                      "relPath":  ".ai-workflow/adapters/antigravity/README.md",
+                      "sha256":  "5a9cd1017f5c7e620e9917377d7cd52603542f8227f002c87dfa7c285edba975",
+                      "kind":  "copy"
+                  },
+                  {
+                      "relPath":  ".ai-workflow/adapters/antigravity/rules/core-governance.md",
+                      "sha256":  "c4805cfaded0504b23048e5b1f1e259aed997a09c5e7c89c2a4b8d1280c37d5f",
+                      "kind":  "copy"
+                  },
+                  {
+                      "relPath":  ".ai-workflow/adapters/antigravity/rules/engineering-and-context.md",
+                      "sha256":  "ce06c363c27ae2ae1c09fb387de44e38a66cb7a7e1bd436fc8353ead443308c3",
+                      "kind":  "copy"
+                  },
+                  {
+                      "relPath":  ".ai-workflow/adapters/antigravity/rules/operating-modes.md",
+                      "sha256":  "039391e78acff000a573fabae99426cb3c55b316ac9271c4c1e39dbe85f5cdcb",
+                      "kind":  "copy"
+                  },
+                  {
+                      "relPath":  ".ai-workflow/adapters/antigravity/agents/orchestrator.md",
+                      "sha256":  "5c777666c8d2f170d94faf7e19c6fb2a0d3be83a95765452d24bd5dbe8ec255d",
+                      "kind":  "copy"
+                  },
+                  {
+                      "relPath":  ".ai-workflow/adapters/antigravity/agents/architect.md",
+                      "sha256":  "07cdb5d3c8c6b3180b2ca94b8a9f8411e8f000a3422207a3b293d9b61dfc38e3",
+                      "kind":  "copy"
+                  },
+                  {
+                      "relPath":  ".ai-workflow/adapters/antigravity/agents/implementer.md",
+                      "sha256":  "231992dc4d5916073de93a1d43ef13d9224fb078e3893f1a3e2e5635da39a193",
+                      "kind":  "copy"
+                  },
+                  {
+                      "relPath":  ".ai-workflow/adapters/antigravity/agents/test-engineer.md",
+                      "sha256":  "3b53555de55a0edb442fe0165be6ba333e5fcda1c2052eb0e4fe46a994eeb8fa",
+                      "kind":  "copy"
+                  },
+                  {
+                      "relPath":  ".ai-workflow/adapters/antigravity/agents/code-reviewer.md",
+                      "sha256":  "a66dfa31287814f8ec41fe614b3e73389b85957393b3139db0b9059f4189a472",
+                      "kind":  "copy"
+                  },
+                  {
+                      "relPath":  ".ai-workflow/adapters/antigravity/agents/security-reviewer.md",
+                      "sha256":  "94b9170a93e3aac859d2b4f3dc1b7f994a08f5f649ed5b19b70cf93134de8776",
+                      "kind":  "copy"
+                  },
+                  {
+                      "relPath":  ".ai-workflow/adapters/antigravity/agents/mentor.md",
+                      "sha256":  "d93cda4503a52ddbe8c89c5690d1a1489188a6132e3fcc99a1da2940c3022d7d",
+                      "kind":  "copy"
+                  },
+                  {
+                      "relPath":  ".agents/rules.json",
+                      "sha256":  "96159f861e35d53fa77e7916cab8bede2100ad9ac3604dd173daeebe1f2d926c",
+                      "kind":  "generated"
+                  },
+                  {
+                      "relPath":  ".agents/skills.json",
+                      "sha256":  "7b15a8b9757a5e1d39b8d3d0514bdba9397883cc667d10770c6401b8591ea2d0",
+                      "kind":  "generated"
+                  },
+                  {
+                      "relPath":  ".agents/agents.json",
+                      "sha256":  "baabb13844a5af65a9f330ffed02e410731ea1473b3d3daccd1cb2d4ccc40a96",
+                      "kind":  "generated"
+                  },
+                  {
+                      "relPath":  ".agents/hooks.json",
+                      "sha256":  "9caec3768d0e33b1473c9a4a5ff8bda351f5677716132c6a85dec897c280f5ae",
+                      "kind":  "generated"
+                  },
+                  {
+                      "relPath":  ".ai-workflow/gitignore.recommended.snippet",
+                      "sha256":  "d1d8a208de930e8de587e9d4897e19c650fc45232b462eb26a8767314eed976f",
+                      "kind":  "generated"
+                  }
+              ]
+}
