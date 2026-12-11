@@ -4,6 +4,7 @@ export type ProjectId =
   | 'ai-development-workflow'
   | 'stockcore-api'
   | 'devhabil-github-io'
+  | 'fmcg-demand-forecasting'
   | 'orgsync'
   | 'workforce-api'
   | 'satu-banking';
@@ -301,6 +302,111 @@ export const PROJECTS_SHOWCASE: ProjectShowcaseMeta[] = [
             title: 'Kebersihan Keamanan & Metadata',
             content:
               'Output JSON-LD meng-escape karakter HTML penting sebelum serialisasi, tautan eksternal menerapkan rel="noopener noreferrer", dan parser aktivitas GitHub memvalidasi tipe konten, ukuran payload, serta tanggal kalender tanpa token klien.',
+          },
+        ],
+      },
+    },
+  },
+  {
+    id: 'fmcg-demand-forecasting',
+    title: 'FMCG Multi-SKU Demand Forecasting & Restock Optimization System',
+    tier: 'featured',
+    order: 7,
+    githubUrl: 'https://github.com/devhabil/fmcg-demand-forecasting',
+    repoLabel: 'devhabil/fmcg-demand-forecasting',
+    primaryStack: ['Python', 'PostgreSQL', 'LightGBM', 'XGBoost', 'SHAP', 'FastAPI', 'Docker'],
+    locales: {
+      en: {
+        tagline:
+          'End-to-end demand forecasting and (s, S) restock optimization for Indonesian multi-SKU FMCG supply chains',
+        contextLabel: 'Data Science · Machine Learning & MLOps',
+        shortSummary:
+          'End-to-end multi-SKU FMCG demand forecasting and (s, S) inventory restock system built with PostgreSQL window SQL, LightGBM/XGBoost (20.18% WMAPE), SHAP, and containerized FastAPI (< 768 MB RAM).',
+        overview:
+          'An end-to-end demand forecasting and inventory restock optimization system engineered for Indonesian multi-SKU, multi-region FMCG distribution (54,825 daily transactions across 15 SKUs and 5 regions). Combines a PostgreSQL star schema and 49 leakage-free analytical SQL features with LightGBM/XGBoost modeling, SHAP explainability, automated (s, S) restock policies, and a lightweight CPU-only FastAPI Docker service with drift monitoring and Power BI integration readiness.',
+        highlights: [
+          'Models 54,825 daily transactions across 15 SKUs and 5 Indonesian distribution regions, capturing payday surges, weekend dynamics, Ramadan seasonality, and promotional elasticity.',
+          'Designs a PostgreSQL star schema and analytical SQL CTE pipeline with strict window frames (ROWS BETWEEN N PRECEDING AND 1 PRECEDING) generating 49 leakage-free engineered features.',
+          'Benchmarks Ridge, LightGBM (3-fold chronological TimeSeriesSplit), and XGBoost with SHAP TreeExplainer—achieving 20.18% validation WMAPE (+19.52% improvement over the SQL 7-Day Moving Average baseline).',
+          'Automates 95% service-level Safety Stock, Reorder Point (ROP), and Recommended Order Quantity (ROQ) under an (s, S) policy, served via CPU-only containerized FastAPI (< 768 MB RAM) with drift monitoring and Power BI readiness.',
+        ],
+        techStackGroups: [
+          {
+            category: 'Data & Analytical SQL',
+            items: ['Python', 'PostgreSQL', 'SQL (CTE & Window Functions)', 'Star Schema'],
+          },
+          {
+            category: 'ML & Explainability',
+            items: ['LightGBM', 'XGBoost', 'Ridge', 'SHAP (TreeExplainer)', 'TimeSeriesSplit'],
+          },
+          {
+            category: 'Inventory, Serving & MLOps',
+            items: [
+              'FastAPI',
+              'Docker (< 768 MB RAM)',
+              '(s, S) Policy (ROP / ROQ)',
+              'Drift Monitoring',
+              'Power BI Ready',
+            ],
+          },
+        ],
+        technicalDetails: [
+          {
+            title: 'Leakage-Free Feature Pipeline & Validation',
+            content:
+              'Analytical SQL CTEs compute all lag, rolling, and promotional features strictly over historical windows using ROWS BETWEEN N PRECEDING AND 1 PRECEDING across 49 engineered features. Ridge, LightGBM, and XGBoost are evaluated on a 3-fold chronological TimeSeriesSplit against a SQL 7-Day Moving Average baseline, reaching 20.18% validation WMAPE (+19.52% improvement) while SHAP TreeExplainer surfaces SKU- and region-level commercial drivers.',
+          },
+          {
+            title: 'Restock Optimization & Production Footprint',
+            content:
+              'Forecast outputs drive an automated (s, S) inventory policy calculating Safety Stock at a 95% service level, Reorder Point (ROP), and Recommended Order Quantity (ROQ). The inference and restock service runs in a CPU-only FastAPI Docker container under a 768 MB memory footprint, equipped with drift monitoring and structured outputs ready for Power BI supply chain dashboards.',
+          },
+        ],
+      },
+      id: {
+        tagline:
+          'Sistem end-to-end demand forecasting dan optimasi restock (s, S) untuk rantai pasok FMCG multi-SKU Indonesia',
+        contextLabel: 'Data Science · Machine Learning & MLOps',
+        shortSummary:
+          'Sistem end-to-end demand forecasting dan optimasi restock inventori (s, S) FMCG multi-SKU dengan PostgreSQL window SQL, LightGBM/XGBoost (20,18% WMAPE), SHAP, dan FastAPI Docker (< 768 MB RAM).',
+        overview:
+          'Sistem end-to-end demand forecasting dan optimasi restock inventori untuk skenario distribusi FMCG multi-SKU dan multi-wilayah Indonesia (54.825 transaksi harian pada 15 SKU dan 5 wilayah distribusi). Memadukan star schema PostgreSQL dan 49 fitur SQL analitik bebas leakage dengan pemodelan LightGBM/XGBoost, interpretabilitas SHAP, kebijakan restock (s, S) otomatis, serta layanan FastAPI Docker CPU-only (< 768 MB RAM) dengan drift monitoring dan kesiapan integrasi Power BI.',
+        highlights: [
+          'Memodelkan 54.825 transaksi harian pada 15 SKU dan 5 wilayah distribusi Indonesia, menangkap efek payday, pola akhir pekan, musiman Ramadan, dan elastisitas promo.',
+          'Merancang star schema PostgreSQL dan pipeline SQL analitik berbasis CTE dengan Window Functions (ROWS BETWEEN N PRECEDING AND 1 PRECEDING) untuk menghasilkan 49 fitur rekayasa bebas data leakage.',
+          'Melatih dan membandingkan Ridge, LightGBM (3-fold chronological TimeSeriesSplit), dan XGBoost dengan SHAP TreeExplainer—mencapai 20,18% validation WMAPE (peningkatan +19,52% dibanding baseline SQL 7-Day Moving Average).',
+          'Mengotomatisasi perhitungan Safety Stock (95% service level), Reorder Point (ROP), dan Recommended Order Quantity (ROQ) berbasis kebijakan (s, S) lewat FastAPI terkontainerisasi CPU-only (< 768 MB RAM) dengan drift monitoring dan kesiapan Power BI.',
+        ],
+        techStackGroups: [
+          {
+            category: 'Data & SQL Analitik',
+            items: ['Python', 'PostgreSQL', 'SQL (CTE & Window Functions)', 'Star Schema'],
+          },
+          {
+            category: 'ML & Interpretabilitas',
+            items: ['LightGBM', 'XGBoost', 'Ridge', 'SHAP (TreeExplainer)', 'TimeSeriesSplit'],
+          },
+          {
+            category: 'Inventori, Serving & MLOps',
+            items: [
+              'FastAPI',
+              'Docker (< 768 MB RAM)',
+              'Kebijakan (s, S) (ROP / ROQ)',
+              'Drift Monitoring',
+              'Siap Power BI',
+            ],
+          },
+        ],
+        technicalDetails: [
+          {
+            title: 'Pipeline Fitur Bebas Leakage & Validasi',
+            content:
+              'CTE SQL analitik menghitung seluruh fitur lag, rolling, dan promo secara ketat hanya dari jendela historis menggunakan ROWS BETWEEN N PRECEDING AND 1 PRECEDING pada 49 fitur rekayasa. Ridge, LightGBM, dan XGBoost dievaluasi dengan 3-fold chronological TimeSeriesSplit terhadap baseline SQL 7-Day Moving Average, menghasilkan 20,18% validation WMAPE (peningkatan +19,52%) sementara SHAP TreeExplainer menjelaskan faktor permintaan bisnis per SKU dan wilayah.',
+          },
+          {
+            title: 'Optimasi Restock & Jejak Memori Produksi',
+            content:
+              'Keluaran prediksi diteruskan ke kebijakan inventori (s, S) otomatis untuk menghitung Safety Stock pada tingkat layanan 95%, Reorder Point (ROP), dan Recommended Order Quantity (ROQ). API inferensi dan rekomendasi restock dikemas dalam kontainer Docker FastAPI berbasis CPU dengan jejak memori < 768 MB RAM, dilengkapi drift monitoring dan keluaran terstruktur siap integrasi dashboard Power BI.',
           },
         ],
       },
